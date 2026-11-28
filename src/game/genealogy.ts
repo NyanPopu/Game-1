@@ -4,7 +4,7 @@ import {careers} from './economy';
 /** Active character lives outside members; this view avoids duplicating mutable state. */
 export function people(game:Game):Person[] {
  const f=game.family;
- return [...f.members,{id:f.playerId,character:game.character,parentIds:f.parentIds,spouseId:f.spouseId,generation:f.generation,relation:100,occupation:game.economy.career?careers[game.economy.career].name:'Глава рода',...(f.playerDeathYear!==null?{deathYear:f.playerDeathYear}:{})}];
+ return [...f.members,{id:f.playerId,currentCity:game.world.currentCity,character:game.character,parentage:f.parentage,parentIds:f.parentIds,spouseId:f.spouseId,generation:f.generation,relation:100,occupation:game.economy.career?careers[game.economy.career].name:'Глава рода',...(f.playerDeathYear!==null?{deathYear:f.playerDeathYear}:{})}];
 }
 export function inferMarriages(game:Game):Marriage[] {
  const found=new Map<string,Marriage>();

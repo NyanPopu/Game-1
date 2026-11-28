@@ -1,0 +1,9 @@
+import {useState} from 'react';
+import type {Game} from '../game/types';
+import {depositReserve,maxReserveAmount,reserveError,reserveTransactionLimit,withdrawReserve} from '../game/reserve';
+
+export function FamilyReserve({game,onAction}:{game:Game;onAction:(r:{game:Game;error?:string})=>void}) {
+ const [value,setValue]=useState('1');const amount=/^[1-9]\d*$/.test(value)?Number(value):NaN;
+ const depositError=reserveError(game,'deposit',amount),withdrawError=reserveError(game,'withdraw',amount);
+ return <section className="panel family-reserve"><span className="section-number">СЕМЕЙНЫЙ ЗАПАС</span><h2>Припасы рода</h2><p>У персонажа: <strong>{game.character.wealth}</strong> · в запасе: <strong>{game.economy.reserve}</strong>. Запас наследуется, не приносит дохода и не расходуется автоматически. Чтобы заплатить за покупку или дорогу, сначала возьмите припасы из запаса.</p><p>Это абстрактный общий запас без местоположения; хранение и риски краж не моделируются. Текущие исторические потери затрагивают только припасы персонажа.</p><div className="reserve-controls"><label>Количество <input type="number" min="1" max={reserveTransactionLimit} step="1" value={value} onChange={e=>setValue(e.target.value)}/></label><button type="button" disabled={maxReserveAmount(game,'deposit')===0} onClick={()=>setValue(String(maxReserveAmount(game,'deposit')))}>Макс. отложить</button><button type="button" disabled={maxReserveAmount(game,'withdraw')===0} onClick={()=>setValue(String(maxReserveAmount(game,'withdraw')))}>Макс. взять</button><button disabled={!!depositError} onClick={()=>onAction(depositReserve(game,amount))}>Отложить</button><button disabled={!!withdrawError} onClick={()=>onAction(withdrawReserve(game,amount))}>Взять из запаса</button></div>{depositError&&<p>Отложить: {depositError}</p>}{withdrawError&&<p>Взять: {withdrawError}</p>}</section>;
+}

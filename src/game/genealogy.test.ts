@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {createGame,advance} from './engine';
+import {createGame,advance as advanceWithoutEvents} from './engine';
 import {marry,haveChild,heirs,inherit} from './family';
 import {familyRelations,inferMarriages,people,updateDynasty} from './genealogy';
 import {load} from './storage';
@@ -34,7 +34,9 @@ test('fifty successive generations retain the founder and ancestry',()=>{
   g=advance(g,100*360);assert.notEqual(g.family.playerDeathYear,null,`generation ${i+1}`);
   const heir=heirs(g)[0]; assert.ok(heir,`heir generation ${i+1}`);g=inherit(g,heir.id).game;
  }
- assert.equal(g.family.generation,50);assert.ok(people(g).some(p=>p.id==='p1'));
+ assert.equal(g.family.generation,50);assert.ok(g.achievements.unlocked.some(a=>a.id==='generations'));assert.ok(people(g).some(p=>p.id==='p1'));
  let id=g.family.playerId;for(let gen=50;gen>1;gen--){const info=familyRelations(g,id)!; const parent=info.parents.find(p=>p.generation===gen-1&&p.parentIds.length>0);assert.ok(parent,`parent of ${gen}`);id=parent.id;}
  assert.equal(id,'p1');
 });
+
+function advance(g:import('./types').Game,days:number) {return advanceWithoutEvents(g,days,{events:false});}
