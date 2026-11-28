@@ -1,0 +1,13 @@
+export type Stats = { health:number; happiness:number; intelligence:number; strength:number; energy:number };
+export type Character = { firstName:string; lastName:string; gender:string; origin:string; social:string; trait:string; skin:string; hair:string; eyes:string; bornYear:number; bornDay:number; stats:Stats; wealth:number; education:number };
+export type Entry = { date:string; text:string; category:string; personIds?:string[] };
+export type Person = { id:string; character:Character; parentIds:string[]; spouseId:string|null; generation:number; relation:number; occupation:string; deathYear?:number };
+export type Marriage = { spouseIds:[string,string]; year:number|null };
+export type Dynasty = { name:string; motto:string; emblem:string; founderId:string };
+export type Family = { playerId:string; dynasty:Dynasty; marriages:Marriage[]; parentIds:string[]; spouseId:string|null; generation:number; members:Person[]; nextId:number; lastBirthYear:number|null; playerDeathYear:number|null };
+export type CareerId = 'farmer'|'artisan'|'merchant'|'scribe';
+export type AssetKind = 'field'|'herd'|'workshop';
+export type Asset = { id:number; kind:AssetKind; acquiredYear:number };
+export type Economy = { career:CareerId|null; experience:number; lastWorkYear:number|null; lastWorkDay:number|null; assets:Asset[]; nextAssetId:number };
+export type Game = { version:1; year:number; day:number; character:Character; family:Family; economy:Economy; entries:Entry[]; actionsToday:number; seed:number };
+export type ActionId = 'eat'|'sleep'|'study'|'walk'|'help'|'work';
