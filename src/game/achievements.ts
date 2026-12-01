@@ -10,7 +10,7 @@ export const achievementDefinitions:Definition[]=[
  {id:'property',title:'Первое достояние',description:'Приобрести имущество.',achieved:g=>g.economy.assets.length>0},
  {id:'city_project',title:'На благо города',description:'Вложиться в общественный проект.',achieved:g=>g.world.cities.some(c=>Object.values(c.infrastructure).some(level=>level>0))},
  {id:'wealth',title:'Запасливый род',description:'Накопить 200 припасов у действующего персонажа.',achieved:g=>g.character.wealth>=200,progress:g=>`${Math.min(g.character.wealth,200)} / 200 припасов`},
- {id:'explorer',title:'Три поселения',description:'Посетить Нехен, Мемфис и Урук.',achieved:g=>g.achievements.visited.length>=3,progress:g=>`${g.achievements.visited.length} / 3 поселений`},
+ {id:'explorer',title:'Три поселения',description:'Посетить Нехен, Мемфис и Урук.',achieved:g=>['nekhen','memphis','uruk'].every(id=>g.achievements.visited.includes(id as CityId)),progress:g=>`${['nekhen','memphis','uruk'].filter(id=>g.achievements.visited.includes(id as CityId)).length} / 3 поселений`},
  {id:'millennium',title:'Тысяча лет',description:'Сохранить род на протяжении 1000 лет.',achieved:g=>dynastyYears(g)>=1000,progress:g=>`${Math.min(dynastyYears(g),1000)} / 1000 лет`},
  {id:'generations',title:'Пятьдесят поколений',description:'Продолжить игру за персонажа 50-го поколения.',achieved:g=>g.family.generation>=50,progress:g=>`${Math.min(g.family.generation,50)} / 50 поколений`}
 ];

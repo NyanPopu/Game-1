@@ -83,5 +83,5 @@ test('workshop pottery affects transport and can be sold at actual destination p
  let g=setup('workshop');g=produceFromAsset(g,1).game;assert.equal(journeyQuote(g,'uruk').cargo,4);g=journey(g,'uruk').game;assert.equal(g.world.currentCity,'uruk');const wealth=g.character.wealth,price=tradeSellPrice(g,'pottery');g=sellGoods(g,'pottery',2).game;assert.equal(g.character.wealth,wealth+price*2);
 });
 test('herd output is spendable as ordinary supplies and never creates cargo',async()=>{
- const {produceFromAsset}=await import('./assetProduction');const {perform}=await import('./engine');let g=setup('herd');g={...g,character:{...g.character,wealth:0}};g=produceFromAsset(g,1).game;assert.equal(g.character.wealth,2);g=perform(g,'eat').game;assert.equal(g.character.wealth,1);assert.deepEqual(g.economy.cargo,{grain:0,linen:0,pottery:0,clay:0});
+ const {produceFromAsset}=await import('./assetProduction');const {perform}=await import('./engine');let g=setup('herd');g={...g,character:{...g.character,wealth:0}};g=produceFromAsset(g,1).game;assert.equal(g.character.wealth,2);g=perform(g,'eat').game;assert.equal(g.character.wealth,1);assert.deepEqual(g.economy.cargo,{grain:0,linen:0,pottery:0,clay:0,cotton:0,cottonCloth:0,linenCloth:0});
 });

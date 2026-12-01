@@ -3,7 +3,7 @@ import {cities,cityIds,supportedWorld} from './world';
 import {personAge} from './family';
 
 /** Fictional, local aggregate illness: no diagnosis, historical claims, or transmission tracing. */
-export const initialEpidemics=(year:number):Epidemics=>({startedYear:year,outbreaks:{nekhen:0,memphis:0,uruk:0},lastResponse:{nekhen:null,memphis:null,uruk:null}});
+export const initialEpidemics=(year:number):Epidemics=>({startedYear:year,outbreaks:{nekhen:0,memphis:0,uruk:0,ur:0,lagash:0,susa:0,byblos:0,thebes:0,mohenjo:0},lastResponse:{nekhen:null,memphis:null,uruk:null,ur:null,lagash:null,susa:null,byblos:null,thebes:null,mohenjo:null}});
 const date=(g:Game)=>`${g.day}-й день · ${g.year<0?`${Math.abs(g.year)} г. до н. э.`:`${g.year} г. н. э.`}`;
 const entry=(g:Game,text:string,personIds?:string[],category='ЗДОРОВЬЕ')=>({date:date(g),category,text,...(personIds?{personIds}:{})});
 export function epidemicActionError(g:Game,action:'start'|'respond',cityId:CityId):string|undefined {

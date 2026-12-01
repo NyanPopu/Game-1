@@ -15,6 +15,7 @@ export function productionError(g:Game,id:number):string|undefined {
  const matches=g.economy.assets.filter(a=>a.id===id);
  if(matches.length!==1)return matches.length?'Номер имущества неоднозначен.':'Имущество не найдено.';
  const asset=matches[0];if(asset.kind==='field')return 'Для поля используйте сбор урожая.';
+ if(asset.kind==='clayPit')return 'Для участка используйте добычу глины.';
  if(asset.cityId!==null&&asset.cityId!==g.world.currentCity)return 'Для работы нужно находиться в поселении имущества.';
  if(asset.lastProductionYear===g.year)return 'В этом году здесь уже производили товары.';
  if(g.character.stats.energy<productionEnergy)return `Для работы нужно ${productionEnergy} сил.`;

@@ -50,7 +50,7 @@ export function caravanDay(g:Game):Game {
  if(caravan.phase==='outbound')return sellCargo(g,caravan);
  return {...g,character:{...g.character,wealth:g.character.wealth+caravan.proceeds},economy:{...g.economy,caravan:null},entries:[log(g,`Караван вернулся; роду передано ${caravan.proceeds} припасов. Местоположение главы рода для получения не учитывается.`,caravan.sentBy),...g.entries]};
 }
-export function strandedError(g:Game,action:'retry'|'recover'):string|undefined {
+export function strandedError(g:Game,action:'retry'|'recover',quantity?:number):string|undefined {
  if(g.family.playerDeathYear!==null||g.character.stats.health<=0)return 'Сначала выберите живого персонажа.';
  if(g.events.pending)return 'Сначала примите решение по событию.';
  if(!supportedWorld(g.year))return 'Караваны этой эпохи ещё не реализованы.';
@@ -59,14 +59,18 @@ export function strandedError(g:Game,action:'retry'|'recover'):string|undefined 
  if(action==='retry'&&g.year+Math.floor((g.day-1+route(c.destination,c.origin).days+(interregional(c.origin,c.destination)?15:0))/360)>-1001)return 'Караван не успеет вернуться до конца поддерживаемой эпохи.';
  if(action==='retry'&&stockAt(g,c.destination,c.good)+c.quantity>stockCapacity)return 'Рынок назначения пока не может принять весь груз.';
  if(action==='recover'&&g.world.currentCity!==c.destination)return 'Чтобы забрать груз, прибудьте в поселение назначения.';
- if(action==='recover'&&cargoSize(g)+c.quantity>cargoCapacity)return 'В обозе недостаточно места для всего груза.';
+ if(action==='recover'){
+  const amount=quantity??c.quantity;
+  if(!Number.isSafeInteger(amount)||amount<1||amount>c.quantity)return 'Укажите целое количество от 1 до размера оставшегося груза.';
+  if(cargoSize(g)+amount>cargoCapacity)return 'В обозе недостаточно места для выбранного количества.';
+ }
  return undefined;
 }
 export function retryCaravanSale(g:Game):{game:Game;error?:string} {
  const error=strandedError(g,'retry');return error?{game:g,error}:{game:sellCargo(g,g.economy.caravan!)};
 }
-export function recoverCaravan(g:Game):{game:Game;error?:string} {
- const error=strandedError(g,'recover');if(error)return {game:g,error};
- const c=g.economy.caravan!;
- return {game:{...g,economy:{...g.economy,cargo:{...g.economy.cargo,[c.good]:g.economy.cargo[c.good]+c.quantity},caravan:null},entries:[log(g,`В ${cities[c.destination].name} вы забрали непроданный груз каравана: ${tradeGoods[c.good].name}, ${c.quantity} ед.`,c.sentBy),...g.entries]}};
+export function recoverCaravan(g:Game,quantity?:number):{game:Game;error?:string} {
+ const error=strandedError(g,'recover',quantity);if(error)return {game:g,error};
+ const c=g.economy.caravan!,amount=quantity??c.quantity,remaining=c.quantity-amount;
+ return {game:{...g,economy:{...g.economy,cargo:{...g.economy.cargo,[c.good]:g.economy.cargo[c.good]+amount},caravan:remaining?{...c,quantity:remaining}:null},entries:[log(g,`В ${cities[c.destination].name} вы забрали непроданный груз каравана: ${tradeGoods[c.good].name}, ${amount} ед.; осталось ${remaining} ед.`,c.sentBy),...g.entries]}};
 }

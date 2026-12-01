@@ -27,7 +27,7 @@ test('trades validate capacity, resources, age, period and quantity without chan
 test('cargo survives inheritance and saves; old saves migrate and invalid cargo is rejected',()=>{
  let g=age(25);g={...g,character:{...g.character,wealth:200}};g=buyGoods(g,'linen',5).game;g=adoptChild(g).game;const heir=heirs(g)[0];
  g=advance(g,100*360,{events:false});g=inherit(g,heir.id).game;assert.equal(g.economy.cargo.linen,5);assert.equal(decodeSave(encodeSave(g))?.economy.cargo.linen,5);
- const old:any=JSON.parse(JSON.stringify(g));delete old.economy.cargo;assert.deepEqual(decodeSave(JSON.stringify({version:1,game:old}))?.economy.cargo,{grain:0,linen:0,pottery:0,clay:0});
+ const old:any=JSON.parse(JSON.stringify(g));delete old.economy.cargo;assert.deepEqual(decodeSave(JSON.stringify({version:1,game:old}))?.economy.cargo,{grain:0,linen:0,pottery:0,clay:0,cotton:0,cottonCloth:0,linenCloth:0});
  for(const cargo of [{grain:-1,linen:0,pottery:0},{grain:31,linen:0,pottery:0},{grain:1.5,linen:0,pottery:0},{grain:0,linen:0},{grain:0,linen:0,pottery:0,extra:1}]){old.economy.cargo=cargo;assert.equal(decodeSave(JSON.stringify({version:1,game:old})),null);}
 });
 
@@ -113,7 +113,7 @@ test('maximum quantities reflect available supplies, free cargo and actual stock
 
 test('cargo destination comparison orders available plans without changing game or promising a profit',async()=>{
  const {compareCargoDestinations,cargoPlan}=await import('./trade');let g=age(18);g={...g,character:{...g.character,wealth:500}};g=buyGoods(g,'grain',8).game;
- const before=JSON.stringify(g),plans=compareCargoDestinations(g);assert.equal(JSON.stringify(g),before);assert.equal(plans.length,3);
+ const before=JSON.stringify(g),plans=compareCargoDestinations(g);assert.equal(JSON.stringify(g),before);assert.equal(plans.length,9);
  for(const p of plans)assert.deepEqual(p,{id:p.id,...cargoPlan(g,p.id)});
  assert.ok(plans.every((p,i)=>i===0||plans[i-1].afterTravel>=p.afterTravel));
  g={...g,year:-1001,day:360};const boundary=compareCargoDestinations(g);assert.equal(boundary[0].id,g.world.currentCity);assert.equal(boundary[0].available,true);assert.ok(boundary.slice(1).every(p=>!p.available));
@@ -124,7 +124,7 @@ test('selling all cargo is atomic, matches local prices and records one linked e
  assert.ok(sellAllCargo(g).error);g=buyGoods(g,'grain',3).game;g=buyGoods(g,'pottery',7).game;
  const amount=3*tradeSellPrice(g,'grain')+7*tradeSellPrice(g,'pottery'),before=g,blocked={...g,events:{...g.events,pending:{id:'x',year:g.year}}};
  assert.ok(sellAllCargo(blocked).error);assert.equal(sellAllCargo(blocked).game,blocked);
- g=sellAllCargo(g).game;assert.equal(g.character.wealth,before.character.wealth+amount);assert.deepEqual(g.economy.cargo,{grain:0,linen:0,pottery:0,clay:0});assert.equal(before.economy.cargo.grain,3);
+ g=sellAllCargo(g).game;assert.equal(g.character.wealth,before.character.wealth+amount);assert.deepEqual(g.economy.cargo,{grain:0,linen:0,pottery:0,clay:0,cotton:0,cottonCloth:0,linenCloth:0});assert.equal(before.economy.cargo.grain,3);
  assert.equal(g.entries.length,before.entries.length+1);assert.deepEqual(g.entries[0].personIds,[g.family.playerId]);assert.deepEqual(decodeSave(encodeSave(g))?.economy.cargo,g.economy.cargo);
 });
 
