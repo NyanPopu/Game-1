@@ -7,7 +7,7 @@ import {journeyWithGroup} from './companionTravel';
 import {adoptChild,heirs,inherit} from './family';
 import {decodeSave,encodeSave} from './storage';
 function setup():Game{let g=advance(createGame(),25*360,{events:false});g={...g,seed:1,character:{...g.character,wealth:500,stats:{...g.character.stats,health:80,energy:100}}};return activateEpidemics(g).game;}
-function outbreak(g:Game):Game{return {...g,world:{...g.world,epidemics:{...g.world.epidemics!,outbreaks:{nekhen:2,memphis:0,uruk:0}}}};}
+function outbreak(g:Game):Game{return {...g,world:{...g.world,epidemics:{...g.world.epidemics!,outbreaks:{nekhen:2,memphis:0,uruk:0,ur:0,lagash:0,susa:0,byblos:0,thebes:0,mohenjo:0}}}};}
 test('outbreak hurts local people and population, not remote or unknown people, without mutating input',()=>{
  let g=outbreak(setup());g={...g,family:{...g.family,members:g.family.members.map(p=>p.id==='p3'?{...p,currentCity:'uruk'}:p)}};const before=JSON.stringify(g),person=g.family.members.find(p=>p.id==='p2')!,remote=g.family.members.find(p=>p.id==='p3')!,next=epidemicsYear(g);
  assert.equal(JSON.stringify(g),before);assert.equal(next.character.stats.health,74);assert.equal(next.family.members.find(p=>p.id==='p2')?.character.stats.health,person.character.stats.health-4);assert.equal(next.family.members.find(p=>p.id==='p3')?.character.stats.health,remote.character.stats.health);assert.ok(next.world.cities[0].population<g.world.cities[0].population);assert.equal(next.world.epidemics?.outbreaks.nekhen,1);assert.ok(decodeSave(encodeSave(next)));

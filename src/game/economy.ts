@@ -13,11 +13,12 @@ export const careers:Record<CareerId,{name:string; education:number; strength:nu
 export const assets:Record<AssetKind,{name:string; base:number; yield:number; description:string}>={
  field:{name:'Поле',base:30,yield:3,description:'Доля урожая с обрабатываемой земли.'},
  herd:{name:'Стадо',base:45,yield:4,description:'Скот приносит ежегодный приплод и продукты.'},
- workshop:{name:'Мастерская',base:80,yield:7,description:'Небольшое ремесленное производство.'}
+ workshop:{name:'Мастерская',base:80,yield:7,description:'Небольшое ремесленное производство.'},
+ clayPit:{name:'Участок добычи глины',base:55,yield:3,description:'Условный доступ к местному источнику сырья и ежегодный доход.'}
 };
-export const initialEconomy=():Economy=>({reserve:0,cargo:{grain:0,linen:0,pottery:0,clay:0},career:null,experience:0,lastWorkYear:null,lastWorkDay:null,assets:[],nextAssetId:1});
+export const initialEconomy=():Economy=>({reserve:0,cargo:{grain:0,linen:0,pottery:0,clay:0,cotton:0,cottonCloth:0,linenCloth:0},career:null,experience:0,lastWorkYear:null,lastWorkDay:null,assets:[],nextAssetId:1});
 export const ancientEconomy=(year:number)=>year>=-3000 && year< -1000;
-export function price(g:Game,kind:AssetKind){const fluctuation=(g.seed%7)-3; const local=g.world.currentCity==='uruk'?(kind==='field'?-10:5):g.world.currentCity==='memphis'?(kind==='workshop'?5:0):0;const market=g.world.cities.find(c=>c.id===g.world.currentCity)?.infrastructure.market||0;return Math.max(1,Math.round(assets[kind].base*(100+fluctuation*3+local-market*2)/100));}
+export function price(g:Game,kind:AssetKind){const fluctuation=(g.seed%7)-3; const local=(g.world.currentCity==='uruk'||g.world.currentCity==='ur'||g.world.currentCity==='lagash'||g.world.currentCity==='susa')?(kind==='field'?-10:5):g.world.currentCity==='memphis'?(kind==='workshop'?5:0):0;const market=g.world.cities.find(c=>c.id===g.world.currentCity)?.infrastructure.market||0;return Math.max(1,Math.round(assets[kind].base*(100+fluctuation*3+local-market*2)/100));}
 export function level(experience:number){return Math.min(5,1+Math.floor(experience/5));}
 export function pay(g:Game){return g.economy.career?careers[g.economy.career].wage+(level(g.economy.experience)-1)*2:4;}
 function log(g:Game,text:string,category='ХОЗЯЙСТВО') {return {date:`${g.day}-й день · ${g.year<0?`${Math.abs(g.year)} г. до н. э.`:`${g.year} г. н. э.`}`,category,text,personIds:[g.family.playerId]};}

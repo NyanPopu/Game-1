@@ -1,3 +1,5 @@
+import {historicalOfficeYear} from './historicalOffice';
+import {historicalAdministrationYear,historicalNpcContributionsYear} from './historicalAdministration';
 import {caravanDay} from './caravan';
 import {npcMarketYear} from './npcMarket';
 import {epidemicsYear} from './epidemics';
@@ -55,12 +57,13 @@ export function advance(g:Game,days:number,options:{events?:boolean;excludedMigr
   if(day>360){
    day=1; year++; if(year===0)year=1;
    const seed=(state.seed*16807)%2147483647;
-   const events=cities[state.world.currentCity].region==='Египет'?['Разлив Нила обещает плодородный год.','На рынке появились ткани из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','В поселении обсуждают будущий урожай.','Ремесленники делятся новостями с берегов реки.']:['Разливы рек помогают орошать поля Шумера.','На рынке появились ткани из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','В поселении обсуждают будущий урожай.','Ремесленники делятся новостями из соседних городов.'];
+   const events=cities[state.world.currentCity].region==='Долина Инда'?['В поселении обсуждают местный урожай.','На рынке появились товары из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','Ремесленники делятся новостями.']:cities[state.world.currentCity].region==='Левант'?['На побережье обсуждают местный урожай.','На рынке появились товары из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','Ремесленники делятся новостями.'] : cities[state.world.currentCity].region==='Элам'?['В Сузах обсуждают местный урожай.','На рынке появились ткани из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','Ремесленники делятся новостями.'] : cities[state.world.currentCity].region==='Египет'?['Разлив Нила обещает плодородный год.','На рынке появились ткани из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','В поселении обсуждают будущий урожай.','Ремесленники делятся новостями с берегов реки.']:['Разливы рек помогают орошать поля Шумера.','На рынке появились ткани из дальних земель.','Семья собралась вместе, чтобы встретить новый год.','В поселении обсуждают будущий урожай.','Ремесленники делятся новостями из соседних городов.'];
    const before=state;
    state={...state,year,day,seed,character:{...state.character,stats:{...state.character.stats,energy:clamp(state.character.stats.energy+10),happiness:clamp(state.character.stats.happiness-1)}},entries:[{date:date(year,day),category:'НОВЫЙ ГОД',text:ancientEconomy(year)?events[seed%events.length]:supportedLifeEvents(year)?'Наступил новый год. Для этого периода доступны отдельные жизненные ситуации и исторические вехи; экономика и симуляция городов ещё не реализованы.':'Наступил новый год. Историческая симуляция этой эпохи ещё не реализована.'},...state.entries]};
-   state=reconcileAchievements(sustenanceYear(economyYear(state)));
+   state=reconcileAchievements(sustenanceYear(economyYear(state),options.travelling));
    state=npcSocialYear(socialYear(migrateNpcs(npcSustenanceYear(npcFamilyYear(familyYear(state,options.excludedMigrationIds),options.excludedMigrationIds)),options.excludedMigrationIds)),options.excludedMigrationIds);
    state=reconcileAchievements(caravanDay(npcMarketYear(epidemicsYear(politicsYear(worldYear(before,state)),{travelling:options.travelling,travellers:options.excludedMigrationIds}),options.excludedMigrationIds)));
+   state=historicalOfficeYear(historicalNpcContributionsYear(historicalAdministrationYear(state,options.travelling),options.excludedMigrationIds),options.travelling);
    if(state.family.playerDeathYear!==null)break;
    if(options.events!==false)state=rollLifeEvent(state);
    if(state.events.pending)break;

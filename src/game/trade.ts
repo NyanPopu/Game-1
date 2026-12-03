@@ -9,18 +9,21 @@ import {cities,cityIds,journeyQuote} from './world';
 
 /** Illustrative base prices, not historical price estimates. */
 export const tradeGoods:Record<TradeGood,{name:string;prices:Record<CityId,number>}>={
- grain:{name:'Зерно',prices:{nekhen:6,memphis:9,uruk:13}},
- linen:{name:'Лён',prices:{nekhen:11,memphis:6,uruk:12}},
- pottery:{name:'Керамика',prices:{nekhen:13,memphis:11,uruk:6}},
- clay:{name:'Глина',prices:{nekhen:4,memphis:5,uruk:4}}
+ grain:{name:'Зерно',prices:{nekhen:6,memphis:9,uruk:13,ur:12,lagash:11,susa:12,byblos:10,thebes:7,mohenjo:9}},
+ linen:{name:'Лён',prices:{nekhen:11,memphis:6,uruk:12,ur:11,lagash:10,susa:10,byblos:8,thebes:9,mohenjo:12}},
+ pottery:{name:'Керамика',prices:{nekhen:13,memphis:11,uruk:6,ur:7,lagash:8,susa:9,byblos:10,thebes:11,mohenjo:7}},
+ clay:{name:'Глина',prices:{nekhen:4,memphis:5,uruk:4,ur:5,lagash:4,susa:5,byblos:6,thebes:5,mohenjo:5}},
+ cotton:{name:'Хлопок',prices:{nekhen:15,memphis:14,uruk:13,ur:12,lagash:13,susa:11,byblos:15,thebes:15,mohenjo:7}},
+ cottonCloth:{name:'Хлопковая ткань',prices:{nekhen:17,memphis:17,uruk:16,ur:15,lagash:16,susa:14,byblos:17,thebes:17,mohenjo:10}},
+ linenCloth:{name:'Льняная ткань',prices:{nekhen:12,memphis:10,uruk:16,ur:15,lagash:14,susa:14,byblos:13,thebes:12,mohenjo:17}}
 };
 export const cargoCapacity=30;
 export const cargoSize=(g:Game)=>Object.values(g.economy.cargo).reduce((n,x)=>n+x,0);
 /** Deterministic gameplay cycle, not historical market data or simulated supply/demand. */
 export function annualTradeShift(year:number,city:CityId,good:TradeGood):number {
  const yearIndex=year<0?year+1:year; // historical calendar has no year zero
- const cityFactor:Record<CityId,number>={nekhen:0,memphis:1,uruk:2};
- const goodFactor:Record<TradeGood,number>={grain:0,linen:1,pottery:2,clay:3};
+ const cityFactor:Record<CityId,number>={nekhen:0,memphis:1,uruk:2,ur:3,lagash:4,susa:5,byblos:6,thebes:7,mohenjo:8};
+ const goodFactor:Record<TradeGood,number>={grain:0,linen:1,pottery:2,clay:3,cotton:4,cottonCloth:5,linenCloth:6};
  const factor=1+(cityFactor[city]+goodFactor[good])%4;
  const phase=((yearIndex+2981)%5*factor%5+5)%5;
  return phase<=2?phase:phase-5;
@@ -97,5 +100,5 @@ export function sellAllCargo(g:Game):{game:Game;error?:string} {
  const revenue=goods.reduce((sum,id)=>sum+g.economy.cargo[id]*tradeSellPrice(g,id),0);
  const description=goods.map(id=>`${tradeGoods[id].name}: ${g.economy.cargo[id]} ед.`).join(', ');
  const date=`${g.day}-й день · ${g.year<0?`${Math.abs(g.year)} г. до н. э.`:`${g.year} г. н. э.`}`;
- return withAchievements({game:{...g,character:{...g.character,wealth:g.character.wealth+revenue},economy:{...g.economy,cargo:{grain:0,linen:0,pottery:0,clay:0}},world:{...g.world,cities:g.world.cities.map(c=>{if(c.id!==g.world.currentCity)return c;const marketStock={...(c.marketStock??initialStock())};for(const id of goods)marketStock[id]+=g.economy.cargo[id];return {...c,marketStock};})},entries:[{date,category:'ТОРГОВЛЯ',personIds:[g.family.playerId],text:`Продан весь обоз в поселении ${cities[g.world.currentCity].name}: ${description}; получено ${revenue} припасов.`},...g.entries]}});
+ return withAchievements({game:{...g,character:{...g.character,wealth:g.character.wealth+revenue},economy:{...g.economy,cargo:{grain:0,linen:0,pottery:0,clay:0,cotton:0,cottonCloth:0,linenCloth:0}},world:{...g.world,cities:g.world.cities.map(c=>{if(c.id!==g.world.currentCity)return c;const marketStock={...(c.marketStock??initialStock())};for(const id of goods)marketStock[id]+=g.economy.cargo[id];return {...c,marketStock};})},entries:[{date,category:'ТОРГОВЛЯ',personIds:[g.family.playerId],text:`Продан весь обоз в поселении ${cities[g.world.currentCity].name}: ${description}; получено ${revenue} припасов.`},...g.entries]}});
 }

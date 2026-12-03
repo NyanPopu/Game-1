@@ -84,7 +84,7 @@ export function politicsYear(g:Game):Game {
   if(p.warYears===1){
    const f=militaryForces(p),difference=f.nile-f.mesopotamia;
    const winner:PolityId|null=Math.abs(difference)>=10?(difference>0?'nile':'mesopotamia'):null;
-   const priority:CityId[]=winner==='nile'?['uruk','memphis','nekhen']:['memphis','nekhen','uruk'];
+   const priority:CityId[]=winner==='nile'?['uruk','ur','lagash','susa','mohenjo','memphis','nekhen','byblos','thebes']:['memphis','nekhen','byblos','thebes','uruk','ur','lagash','susa','mohenjo'];
    const target=winner?(priority.find(id=>nativePolity(id)===winner&&cityController(g,id)!==winner)??priority.find(id=>cityController(g,id)!==winner)):undefined;
    if(target&&winner){states=states.map(c=>c.id===target?{...c,controller:winner}:c);entries=[write(g,`По итогам условного конфликта контроль над поселением ${cities[target].name} переходит к союзу «${polityNames[winner]}». Это игровая, не историческая граница.`),...entries];}
    p={...p,warYears:0,relation:Math.max(p.relation,35)};

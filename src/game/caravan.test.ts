@@ -45,3 +45,15 @@ test('stranded recovery requires enough cargo space and a character of at least 
  let g=market(setup(),99);g=dispatchCaravan(g,'memphis','grain',10).game;g=advance(g,g.economy.caravan!.daysRemaining,{events:false});g=journey(g,'memphis').game;
  const full={...g,economy:{...g.economy,cargo:{...g.economy.cargo,linen:25}}};assert.ok(recoverCaravan(full).error);assert.equal(recoverCaravan(full).game,full);const child={...g,character:{...g.character,bornYear:g.year-11}};assert.ok(recoverCaravan(child).error);assert.ok(retryCaravanSale(child).error);
 });
+
+test('stranded cargo can be recovered in parts without duplication and survives saving',()=>{
+ let g=market(setup(),99);g=dispatchCaravan(g,'memphis','grain',10).game;g=advance(g,g.economy.caravan!.daysRemaining,{events:false});g=journey(g,'memphis').game;
+ g={...g,economy:{...g.economy,cargo:{...g.economy.cargo,linen:25}}};
+ for(const amount of [0,-1,1.5,11,NaN,6]){const result=recoverCaravan(g,amount);assert.ok(result.error);assert.equal(result.game,g);}
+ const result=recoverCaravan(g,5);assert.equal(result.error,undefined);assert.equal(result.game.economy.cargo.grain,5);assert.equal(result.game.economy.caravan?.quantity,5);
+ let saved=decodeSave(encodeSave(result.game))!;assert.ok(saved);assert.equal(saved.economy.caravan?.quantity,5);assert.ok(recoverCaravan(saved,1).error);
+ saved={...saved,economy:{...saved.economy,cargo:{...saved.economy.cargo,linen:20}}};const done=recoverCaravan(saved,5);assert.equal(done.game.economy.caravan,null);assert.equal(done.game.economy.cargo.grain,10);assert.ok(decodeSave(encodeSave(done.game)));
+});
+test('remaining stranded cargo can be sold after partial local recovery',()=>{
+ let g=market(setup(),99);g=dispatchCaravan(g,'memphis','grain',10).game;g=advance(g,g.economy.caravan!.daysRemaining,{events:false});g=journey(g,'memphis').game;g=recoverCaravan(g,4).game;g=market(g,94);const price=tradeSellPriceAt(g,'memphis','grain');g=retryCaravanSale(g).game;assert.equal(g.economy.caravan?.quantity,6);assert.equal(g.economy.caravan?.proceeds,6*price);assert.equal(stockAt(g,'memphis','grain'),100);assert.equal(g.economy.cargo.grain,4);assert.ok(decodeSave(encodeSave(g)));
+});

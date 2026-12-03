@@ -10,7 +10,7 @@ import {adoptChild,heirs,inherit} from './family';
 function setup(){let g=advance(createGame(),25*360,{events:false});g={...g,character:{...g.character,wealth:1000,stats:{...g.character.stats,energy:100}}};return buyAsset(g,'workshop').game;}
 test('old cargo migrates to zero clay without changing existing goods; bad shapes are rejected',()=>{
  const g=setup(),old:any=JSON.parse(JSON.stringify(g));old.economy.cargo={grain:2,linen:3,pottery:4};
- for(const raw of [JSON.stringify({version:1,game:old}),encodeSave(old)])assert.deepEqual(decodeSave(raw)?.economy.cargo,{grain:2,linen:3,pottery:4,clay:0});
+ for(const raw of [JSON.stringify({version:1,game:old}),encodeSave(old)])assert.deepEqual(decodeSave(raw)?.economy.cargo,{grain:2,linen:3,pottery:4,clay:0,cotton:0,cottonCloth:0,linenCloth:0});
  for(const bad of [{grain:0,linen:0,pottery:0,clay:-1},{grain:0,linen:0,pottery:0,clay:1.5},{grain:0,linen:0,extra:0},{grain:0,linen:0,pottery:0,clay:0,extra:0}]){old.economy.cargo=bad;assert.equal(decodeSave(JSON.stringify({version:1,game:old})),null);}
 });
 test('workshop consumes actual clay and requires space after input is consumed',()=>{

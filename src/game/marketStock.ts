@@ -1,7 +1,7 @@
 import type {CityId,CityState,Game,TradeGood} from './types';
 
 export const stockCapacity=100;
-export const initialStock=():Record<TradeGood,number>=>({grain:40,linen:40,pottery:40,clay:40});
+export const initialStock=():Record<TradeGood,number>=>({grain:40,linen:40,pottery:40,clay:40,cotton:40,cottonCloth:40,linenCloth:40});
 /** Stock is an abstract local availability indicator, not a real merchant's inventory. */
 export const stockAt=(g:Game,city:CityId,good:TradeGood)=>g.world.cities.find(c=>c.id===city)?.marketStock?.[good]??40;
 export const stockPriceShift=(stock:number)=>stock<=10?2:stock<=20?1:stock>=70?-1:0;
